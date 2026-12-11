@@ -1,0 +1,270 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Advocate Now | Landing Page</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background: #f4f6f9;
+      color: #333;
+      scroll-behavior: smooth;
+    }
+
+    /* HEADER */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      padding: 15px 50px;
+      background: #1a1a1a;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 1000;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    /* Left side: logo + text */
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-left h1 {
+      font-size: 26px;
+      background: linear-gradient(90deg, #660000, #cc0000);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 700;
+    }
+
+    .header-left img.logo {
+      max-width: 50px;
+      height: auto;
+    }
+
+    /* Right side: navigation */
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 25px;
+    }
+
+    nav ul li a {
+      text-decoration: none;
+      color: #f1f1f1;
+      font-weight: 500;
+      transition: 0.3s;
+    }
+
+    nav ul li a:hover {
+      color: #ff4d4d;
+    }
+
+    /* --- Hero / Home Section --- */
+    .home {
+      height: 85vh;
+      background: linear-gradient(180deg, #2c2c2c 0%, #1a1a1a 100%),
+                  url("{% static 'images/law-bg.jpg' %}") center/cover no-repeat;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      color: #fff;
+      padding-top: 80px; /* leave space for fixed header */
+    }
+
+    .home-content h2 {
+      font-size: 48px;
+      font-weight: 700;
+      margin-bottom: 15px;
+    }
+
+    .home-content p {
+      font-size: 18px;
+      max-width: 600px;
+      margin: 0 auto 25px;
+      color: #f1f1f1;
+    }
+
+    .home-content a {
+      display: inline-block;
+      padding: 12px 28px;
+      background: linear-gradient(90deg, #660000, #cc0000);
+      color: #fff;
+      font-weight: 600;
+      border-radius: 30px;
+      text-decoration: none;
+      transition: 0.3s ease;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+
+    .home-content a:hover {
+      background: #2c2c2c;
+      transform: translateY(-2px);
+    }
+
+    /* --- How It Works Section --- */
+    .how-it-works {
+      background: #fff;
+      padding: 80px 50px;
+      text-align: center;
+    }
+
+    .how-it-works h2 {
+      font-size: 36px;
+      background: linear-gradient(90deg, #660000, #880000);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 50px;
+      font-weight: 700;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 30px;
+      max-width: 1100px;
+      margin: auto;
+    }
+
+    .step {
+      background: #f1f4f8;
+      padding: 30px;
+      border-radius: 12px;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      border-top: 3px solid transparent;
+    }
+
+    .step:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 6px 18px rgba(102, 0, 0, 0.2);
+      border-top: 3px solid #660000;
+    }
+
+    .step i {
+      font-size: 40px;
+      background: linear-gradient(90deg, #660000, #cc0000);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 15px;
+    }
+
+    .step h3 {
+      font-size: 22px;
+      margin-bottom: 10px;
+      color: #333;
+    }
+
+    .step p {
+      font-size: 16px;
+      color: #555;
+    }
+
+    /* --- Footer --- */
+    footer {
+      background: #1a1a1a;
+      color: #fff;
+      text-align: center;
+      padding: 25px 0;
+      margin-top: 50px;
+      border-top: 3px solid #660000;
+    }
+
+    footer p {
+      font-size: 14px;
+    }
+
+    /* --- Responsive --- */
+    @media (max-width: 768px) {
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 15px 20px;
+        gap: 10px;
+      }
+
+      nav ul {
+        flex-direction: column;
+        gap: 10px;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-left">
+      <h1>Advocate Now</h1>
+      <img src="{% static 'law/advocate_logo.jpg' %}" alt="Advocate Now Logo" class="logo">
+    </div>
+
+    <nav>
+      <ul>
+        <li><a href="#how-it-works">How It Works</a></li>
+        <li><a href="{% url 'login' %}">Login</a></li>
+        <li><a href="{% url 'signup' %}">Register</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- HOME SECTION -->
+  <section class="home" id="home">
+    <div class="home-content">
+      <h2>Find Trusted Legal Help Fast</h2>
+      <p>Connect with qualified lawyers instantly — anywhere, anytime. Advocate Now makes legal support simple and accessible.</p>
+      <a href="#">Book a Lawyer</a>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS SECTION -->
+  <section class="how-it-works" id="how-it-works">
+    <h2>How It Works</h2>
+    <div class="steps">
+      <div class="step">
+        <i class="fas fa-user-plus"></i>
+        <h3>1. Create an Account</h3>
+        <p>Sign up quickly and securely to get started with Advocate Now.</p>
+      </div>
+      <div class="step">
+        <i class="fas fa-search"></i>
+        <h3>2. Find a Lawyer</h3>
+        <p>Browse lawyers by specialty and choose the right one for your case.</p>
+      </div>
+      <div class="step">
+        <i class="fas fa-calendar-check"></i>
+        <h3>3. Book an Appointment</h3>
+        <p>Schedule a convenient time to meet and receive legal assistance.</p>
+      </div>
+      <div class="step">
+        <i class="fas fa-comments"></i>
+        <h3>4. Get Legal Support</h3>
+        <p>Receive expert guidance and track your appointments with ease.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>&copy; 2025 Advocate Now. All Rights Reserved.</p>
+  </footer>
+
+</body>
+</html>

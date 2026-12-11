@@ -1,0 +1,436 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Lawyer Dashboard | Advocate Now</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { 
+        margin: 0; 
+        font-family: 'Segoe UI', sans-serif; 
+        display: flex; 
+        height: 100vh; 
+        background: linear-gradient(135deg, #f4f6f9 0%, #e8ecf1 100%);
+        overflow: hidden;
+    }
+
+    /* Sidebar */
+    .sidebar { 
+        width: 250px; 
+        background: linear-gradient(180deg, #2c2c2c 0%, #1a1a1a 100%); 
+        color: #ecf0f1; 
+        display: flex; 
+        flex-direction: column; 
+        padding: 20px; 
+        align-items: center;
+        box-shadow: 4px 0 15px rgba(0,0,0,0.1);
+        position: relative;
+        z-index: 100;
+    }
+    .sidebar::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, #660000, #cc0000);
+    }
+    .sidebar img.logo { 
+        max-width: 120px; 
+        margin-bottom: 20px; 
+        border-radius: 10px;
+        filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+        transition: transform 0.3s ease;
+    }
+    .sidebar img.logo:hover {
+        transform: scale(1.05);
+    }
+    .sidebar a { 
+        display: block; 
+        width: 100%; 
+        color: #ecf0f1; 
+        text-decoration: none; 
+        padding: 10px 12px; 
+        margin: 6px 0; 
+        border-radius: 5px; 
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+    .sidebar a::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+        transition: left 0.5s;
+    }
+    .sidebar a:hover::before {
+        left: 100%;
+    }
+    .sidebar a:hover { 
+        background: #550000; 
+        transform: translateX(5px);
+        box-shadow: 0 4px 12px rgba(102, 0, 0, 0.3);
+    }
+    .sidebar a.active { 
+        background: linear-gradient(135deg, #660000 0%, #880000 100%);
+        box-shadow: 0 4px 12px rgba(102, 0, 0, 0.4);
+        border-left: 3px solid #ff6600;
+    }
+
+    /* Main content */
+    .main-content { 
+        flex: 1; 
+        padding: 20px; 
+        overflow-y: auto;
+        background: transparent;
+        position: relative;
+    }
+    .main-content::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: radial-gradient(circle at top right, rgba(102, 0, 0, 0.05) 0%, transparent 50%);
+        pointer-events: none;
+    }
+    h1 { 
+        font-size: 1.8rem; 
+        color: #660000; 
+        margin-bottom: 20px;
+        font-weight: 700;
+        text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        position: relative;
+        padding-left: 15px;
+        animation: fadeInUp 0.6s ease-out;
+    }
+    h1::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 100%;
+        width: 4px;
+        background: linear-gradient(180deg, #660000, #cc0000);
+        border-radius: 2px;
+    }
+
+    /* Cards */
+    .cards { 
+        display: grid; 
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); 
+        gap: 15px; 
+        margin-bottom: 30px;
+        animation: fadeInUp 0.7s ease-out;
+    }
+    .card { 
+        background: white; 
+        padding: 15px; 
+        border-radius: 10px; 
+        text-align: center; 
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08); 
+        min-height: 90px; 
+        display: flex; 
+        flex-direction: column; 
+        justify-content: center;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border-top: 3px solid transparent;
+        position: relative;
+        overflow: hidden;
+    }
+    .card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, #660000, #cc0000);
+        transform: scaleX(0);
+        transition: transform 0.3s ease;
+    }
+    .card:hover::before {
+        transform: scaleX(1);
+    }
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+    .card i { 
+        font-size: 1.3rem; 
+        color: #660000; 
+        margin-bottom: 6px;
+        transition: all 0.3s ease;
+    }
+    .card:hover i {
+        transform: scale(1.2);
+        color: #880000;
+    }
+    .card h3 { 
+        font-size: 0.85rem; 
+        margin-bottom: 4px;
+        color: #333;
+        transition: color 0.3s ease;
+    }
+    .card:hover h3 {
+        color: #660000;
+    }
+    .card p { 
+        font-size: 1.1rem; 
+        font-weight: bold; 
+        color: #333;
+        transition: all 0.3s ease;
+    }
+    .card:hover p {
+        color: #2c2c2c;
+        transform: scale(1.1);
+    }
+
+    /* Sections */
+    .section { 
+        margin-top: 30px;
+        animation: fadeInUp 0.8s ease-out;
+    }
+    .section h2 { 
+        font-size: 1.2rem; 
+        margin-bottom: 15px; 
+        color: #660000; 
+        border-bottom: 2px solid #660000; 
+        display: inline-block; 
+        padding-bottom: 4px;
+        font-weight: 600;
+        position: relative;
+        transition: all 0.3s ease;
+    }
+    .section:hover h2 {
+        color: #880000;
+        border-color: #880000;
+        transform: translateX(5px);
+    }
+
+    /* Tables / lists */
+    table { 
+        width: 100%; 
+        border-collapse: collapse; 
+        background: white; 
+        border-radius: 10px; 
+        overflow: hidden; 
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        transition: all 0.3s ease;
+    }
+    table:hover {
+        box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+    }
+    th, td { 
+        padding: 12px 15px; 
+        text-align: left;
+        transition: background-color 0.3s ease;
+    }
+    th { 
+        background: linear-gradient(135deg, #660000 0%, #880000 100%); 
+        color: white;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        position: relative;
+    }
+    th::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+    }
+    tr { 
+        transition: all 0.3s ease;
+    }
+    tr:nth-child(even) { 
+        background: #f8f9fa; 
+    }
+    tr:hover {
+        background: #fff3f3;
+        transform: scale(1.002);
+        box-shadow: 0 2px 8px rgba(102, 0, 0, 0.1);
+    }
+
+    .status { 
+        padding: 4px 10px; 
+        border-radius: 15px; 
+        font-weight: 600; 
+        font-size: 12px; 
+        color: white;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    tr:hover .status {
+        transform: scale(1.1);
+        box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+    .status.upcoming { 
+        background: linear-gradient(135deg, #e67e22 0%, #d35400 100%);
+    }
+    .status.completed { 
+        background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+    }
+
+    /* Scrollbar styling */
+    .sidebar::-webkit-scrollbar,
+    .main-content::-webkit-scrollbar {
+        width: 6px;
+    }
+    .sidebar::-webkit-scrollbar-track,
+    .main-content::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 3px;
+    }
+    .sidebar::-webkit-scrollbar-thumb,
+    .main-content::-webkit-scrollbar-thumb {
+        background: linear-gradient(135deg, #660000, #cc0000);
+        border-radius: 3px;
+    }
+    .sidebar::-webkit-scrollbar-thumb:hover,
+    .main-content::-webkit-scrollbar-thumb:hover {
+        background: linear-gradient(135deg, #550000, #aa0000);
+    }
+
+    /* Animation for page load */
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @media (max-width: 800px) {
+        .cards { 
+            grid-template-columns: 1fr;
+            animation: fadeInUp 0.6s ease-out;
+        }
+        .sidebar { 
+            width: 200px;
+            transition: all 0.3s ease;
+        }
+    }
+</style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <img src="{% static 'law/advocate_logo.jpg' %}" alt="Advocate Now Logo" class="logo" />
+        <a href="{% url 'lawyer_dashboard' %}" class="active"><i class="fa fa-home"></i> Dashboard</a>
+        <a href="{% url 'lawyer_appointments' %}"><i class="fa fa-calendar-check"></i> My Appointments</a>
+        <a href="{% url 'my_cases_lawyer' %}"><i class="fa fa-briefcase"></i> My Cases</a>
+        <a href="{% url 'Case_track' %}"><i class="fa fa-briefcase"></i> Case Track </a>
+        <a href="{% url 'set_availability' %}"><i class="fa fa-upload"></i> Set Available Time</a>
+        <a href="{% url 'lawyer_settings' %}"><i class="fa fa-cog"></i> Settings</a>
+        <a href="{% url 'logout' %}"><i class="fa fa-sign-out-alt"></i> Logout</a>
+    </div>
+
+    <!-- Main content -->
+    <div class="main-content">
+        <h1>Welcome, {{ request.user.first_name }}</h1>
+
+        <!-- Stats cards -->
+        <div class="cards">
+            <div class="card">
+                <i class="fa fa-calendar-check"></i>
+                <h3>Upcoming Appointments</h3>
+                <p>{{ counts.appointments }}</p>
+            </div>
+            <div class="card">
+                <i class="fa fa-briefcase"></i>
+                <h3>Active Cases</h3>
+                <p>{{ counts.cases }}</p>
+            </div>
+            <div class="card">
+                <i class="fa fa-envelope"></i>
+                <h3>Unread Messages</h3>
+                <p>{{ counts.messages }}</p>
+            </div>
+        </div>
+
+        <!-- Upcoming Appointments -->
+        <div class="section">
+            <h2>Upcoming Appointments</h2>
+            {% if upcoming_appointments %}
+            <table>
+                <thead>
+                    <tr><th>Client</th><th>Date</th><th>Time</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                    {% for appt in upcoming_appointments %}
+                    <tr>
+                        <td>{{ appt.client.get_full_name }}</td>
+                        <td>{{ appt.date|date:"F j, Y" }}</td>
+                        <td>{{ appt.date|time:"g:i a" }}</td>
+                        <td><span class="status upcoming">Upcoming</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p>No upcoming appointments.</p>
+            {% endif %}
+        </div>
+
+        <!-- Active Cases -->
+        <div class="section">
+            <h2>Active Cases</h2>
+            {% if active_cases %}
+            <table>
+                <thead>
+                    <tr><th>Case</th><th>Last Updated</th></tr>
+                </thead>
+                <tbody>
+                    {% for case in active_cases %}
+                    <tr>
+                        <td>{{ case.title }}</td>
+                        <td>{{ case.updated_at|date:"F j, Y" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p>No active cases found.</p>
+            {% endif %}
+        </div>
+
+        <!-- Unread Messages -->
+        <div class="section">
+            <h2>Unread Messages</h2>
+            {% if unread_messages %}
+            <table>
+                <thead>
+                    <tr><th>Subject</th><th>From</th><th>Date</th></tr>
+                </thead>
+                <tbody>
+                    {% for msg in unread_messages %}
+                    <tr>
+                        <td>{{ msg.subject|default:"No subject" }}</td>
+                        <td>{{ msg.sender.get_full_name }}</td>
+                        <td>{{ msg.sent_at|date:"M j, Y, g:i a" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p>No unread messages.</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

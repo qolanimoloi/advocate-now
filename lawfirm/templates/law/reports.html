@@ -1,0 +1,309 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Report | Advocate Now</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { 
+        margin: 0; 
+        font-family: 'Segoe UI', sans-serif; 
+        background: linear-gradient(135deg, #f4f6f9 0%, #e8ecf1 100%); 
+        display: flex; 
+        min-height: 100vh; 
+    }
+
+    /* Sidebar */
+    .sidebar { 
+    width:250px; 
+    background: linear-gradient(180deg, #2c2c2c 0%, #1a1a1a 100%); 
+    color:#ecf0f1; 
+    display:flex; 
+    flex-direction:column; 
+    padding:20px; 
+    align-items:center; 
+    min-height:100vh; /* ensures sidebar spans full viewport height and longer content */
+    position:sticky; 
+    top:0;
+    overflow-y:auto;
+    box-shadow: 4px 0 15px rgba(0,0,0,0.1);
+    position: relative;
+    z-index: 100;
+}
+    .sidebar::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, #660000, #cc0000);
+    }
+    .sidebar img.logo { 
+        max-width:120px; 
+        margin-bottom:20px; 
+        border-radius:10px;
+        filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+        transition: transform 0.3s ease;
+    }
+    .sidebar img.logo:hover { transform: scale(1.05); }
+    .sidebar a { 
+        display:block; width:100%; color:#ecf0f1; text-decoration:none; 
+        padding:10px 12px; margin:6px 0; border-radius:5px; 
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
+        position: relative; overflow: hidden;
+    }
+    .sidebar a::before {
+        content: ''; position: absolute; top: 0; left: -100%;
+        width: 100%; height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+        transition: left 0.5s;
+    }
+    .sidebar a:hover::before { left: 100%; }
+    .sidebar a:hover { background:#550000; transform: translateX(5px); box-shadow: 0 4px 12px rgba(102,0,0,0.3); }
+    .sidebar a.active { 
+        background: linear-gradient(135deg, #660000 0%, #880000 100%);
+        box-shadow: 0 4px 12px rgba(102,0,0,0.4);
+        border-left: 3px solid #ff6600;
+    }
+
+    /* Main content */
+    .main-content { flex: 1; padding: 20px; overflow-y: auto; background: transparent; position: relative; }
+    .main-content::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: radial-gradient(circle at top right, rgba(102,0,0,0.05) 0%, transparent 50%);
+        pointer-events: none;
+    }
+    h1 { 
+        color: #660000; margin-bottom: 20px; font-weight:700;
+        text-shadow: 0 1px 2px rgba(0,0,0,0.1); position: relative; padding-left: 15px;
+        animation: fadeInUp 0.6s ease-out;
+    }
+    h1::before {
+        content: ''; position: absolute; left:0; top:0; height:100%; width:4px;
+        background: linear-gradient(180deg, #660000, #cc0000); border-radius:2px;
+    }
+
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-top: 20px; }
+.card { 
+    background:white; 
+    padding:12px; /* reduced from 20px */
+    border-radius:12px; 
+    text-align:center;
+    box-shadow:0 4px 12px rgba(0,0,0,0.08); /* slightly smaller shadow */
+    min-height:100px; /* reduced from 120px */
+    display:flex; 
+    flex-direction:column; 
+    justify-content:center; 
+    transition: all 0.3s ease; 
+    border-top:3px solid transparent;
+    position:relative; 
+    overflow:hidden;
+}
+    .card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px;
+        background: linear-gradient(90deg, #660000, #cc0000); transform: scaleX(0); transition: transform 0.3s ease;
+    }
+    .card:hover::before { transform: scaleX(1); }
+    .card:hover { transform: translateY(-5px); box-shadow:0 8px 25px rgba(0,0,0,0.15); }
+    .card i { font-size:1.5rem; margin-bottom:8px; } /* smaller icon */
+    .card:hover i { transform: scale(1.2); color:#880000; }
+   .card h3 { font-size:0.85rem; margin-bottom:6px; } /* smaller title */
+    .card:hover h3 { color:#660000; }
+    .card p { font-size:1.2rem; } /* smaller number */
+    .card:hover p { color:#2c2c2c; transform: scale(1.1); }
+
+    .section { margin-top:40px; animation: fadeInUp 0.8s ease-out; }
+    table { width:100%; border-collapse: collapse; background:white; border-radius:12px; overflow:hidden;
+        box-shadow:0 4px 15px rgba(0,0,0,0.08); transition: all 0.3s ease;
+    }
+    table:hover { box-shadow:0 6px 20px rgba(0,0,0,0.12); }
+    th, td { padding:12px 15px; text-align:left; transition: background-color 0.3s ease; }
+    th { background: linear-gradient(135deg, #660000 0%, #880000 100%); color:white; font-weight:600; text-transform: uppercase; letter-spacing:0.5px; position:relative; }
+    th::after { content:''; position:absolute; bottom:0; left:0; width:100%; height:2px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent); }
+    tr { transition: all 0.3s ease; }
+    tr:nth-child(even) { background:#f8f9fa; }
+    tr:hover { background:#fff3f3; transform: scale(1.002); box-shadow:0 2px 8px rgba(102,0,0,0.1); }
+
+    .download-btn {
+        background: linear-gradient(135deg, #660000 0%, #880000 100%);
+        color:white; border:none; padding:10px 18px; border-radius:8px; cursor:pointer;
+        font-weight:600; margin-bottom:15px;
+    }
+    .download-btn:hover { background: linear-gradient(135deg, #880000 0%, #aa0000 100%); }
+
+    @keyframes fadeInUp { from {opacity:0; transform:translateY(20px);} to{opacity:1; transform:translateY(0);} }
+  </style>
+</head>
+<body>
+
+  <div class="sidebar">
+    <img src="{% static 'law/advocate_logo.jpg' %}" alt="Advocate Now Logo" class="logo" />
+    <a href="{% url 'admin_dashboard' %}"><i class="fa fa-home"></i> Dashboard</a>
+    <a href="{% url 'approve_lawyers' %}"><i class="fa fa-user-check"></i> Approve Lawyers</a>
+    <a href="{% url 'manage_users' %}"><i class="fa fa-users"></i> Manage Users</a>
+    <a href="{% url 'manage_appointments' %}"><i class="fa fa-calendar-alt"></i> Manage Appointments</a>
+    <a href="{% url 'admin_cases' %}"><i class="fa fa-briefcase"></i> Cases</a>
+    <a href="{% url 'admin_case_track' %}" ><i class="fa fa-briefcase"></i> Case Track</a>
+    <a href="{% url 'manage_edit_requests' %}"><i class="fa fa-edit"></i> Edit Requests</a>
+    <a href="{% url 'reports' %}" class="active"><i class="fa fa-file-alt"></i> Reports</a>
+    <a href="{% url 'case_report' %}"><i class="fa fa-briefcase"></i> Case Report</a>
+    <a href="{% url 'case_duration' %}"><i class="fa fa-clock"></i> Case Duration Report</a>
+    <a href="{% url 'logout' %}"><i class="fa fa-sign-out-alt"></i> Logout</a>
+  </div>
+
+  <div class="main-content" id="reportContent">
+    <h1>Admin Report</h1>
+    <button class="download-btn" onclick="downloadPDF()">⬇ Download as PDF</button>
+
+    <div class="cards">
+      <div class="card"><i class="fa fa-users"></i><h3>Total Users</h3><p>{{ total_users }}</p></div>
+      <div class="card"><i class="fa fa-user"></i><h3>Total Clients</h3><p>{{ total_clients }}</p></div>
+      <div class="card"><i class="fa fa-gavel"></i><h3>Total Lawyers</h3><p>{{ total_lawyers }}</p></div>
+      <div class="card"><i class="fa fa-calendar-check"></i><h3>Appointments</h3><p>{{ appointments.count }}</p></div>
+      <div class="card"><i class="fa fa-briefcase"></i><h3>Cases</h3><p>{{ cases.count }}</p></div>
+    </div>
+
+    <!-- Users -->
+    <h2>Users</h2>
+    <table>
+      <thead><tr><th>Username</th><th>Email</th><th>Role</th><th>Date Joined</th></tr></thead>
+      <tbody>
+        {% for user in users %}
+          <tr>
+            <td>{{ user.username }}</td>
+            <td>{{ user.email }}</td>
+            <td>{{ user.profile.role }}</td>
+            <td>{{ user.date_joined|date:"F j, Y" }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4">No users found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <!-- Appointments -->
+    <h2>Appointments</h2>
+    <table>
+      <thead><tr><th>Client</th><th>Lawyer</th><th>Date</th><th>Time</th><th>Status</th><th>Details</th></tr></thead>
+      <tbody>
+        {% for appointment in appointments %}
+          <tr>
+            <td>{{ appointment.client.username }}</td>
+            <td>{{ appointment.lawyer.name }}</td>
+            <td>{{ appointment.date|date:"F j, Y" }}</td>
+            <td>{{ appointment.time|time:"g:i a" }}</td>
+            <td>
+              {% if appointment.status == "upcoming" %}
+                <span class="status upcoming">Upcoming</span>
+              {% elif appointment.status == "completed" %}
+                <span class="status completed">Completed</span>
+              {% else %}
+                <span class="status">{{ appointment.status }}</span>
+              {% endif %}
+            </td>
+            <td>{{ appointment.details }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6">No appointments found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <!-- Cases -->
+    <h2>Case Tracking</h2>
+    <table>
+      <thead><tr><th>Title</th><th>Client</th><th>Lawyer</th><th>Status</th><th>Notes</th><th>Created</th><th>Updated</th></tr></thead>
+      <tbody>
+        {% for case in cases %}
+          <tr>
+            <td>{{ case.title }}</td>
+            <td>{{ case.client.username }}</td>
+            <td>{{ case.lawyer.name }}</td>
+            <td>{{ case.status }}</td>
+            <td>{{ case.notes }}</td>
+            <td>{{ case.created_at|date:"F j, Y" }}</td>
+            <td>{{ case.updated_at|date:"F j, Y" }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7">No cases found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <!-- Feedback -->
+    <h2>Feedback</h2>
+    <table>
+      <thead><tr><th>Client</th><th>Rating</th><th>Review</th><th>Date</th></tr></thead>
+      <tbody>
+        {% for fb in feedbacks %}
+          <tr>
+            <td>{{ fb.client.username }}</td>
+            <td>{{ fb.rating }}</td>
+            <td>{{ fb.review }}</td>
+            <td>{{ fb.date|date:"F j, Y" }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4">No feedback found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <!-- Availability -->
+    <h2>Lawyer Availability</h2>
+    <table>
+      <thead><tr><th>Lawyer</th><th>Date</th><th>Start Time</th><th>End Time</th></tr></thead>
+      <tbody>
+        {% for slot in availability %}
+          <tr>
+            <td>{{ slot.lawyer.name }}</td>
+            <td>{{ slot.date|date:"F j, Y" }}</td>
+            <td>{{ slot.start_time|time:"g:i a" }}</td>
+            <td>{{ slot.end_time|time:"g:i a" }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4">No availability slots found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- PDF Script -->
+   </div>
+
+  <script>
+    async function downloadPDF() {
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF("p", "pt", "a4");
+      const element = document.getElementById("reportContent");
+      const canvas = await html2canvas(element, { scale: 2 });
+      const imgData = canvas.toDataURL("image/png");
+
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+      const imgProps = pdf.getImageProperties(imgData);
+      const imgHeight = (imgProps.height * pageWidth) / imgProps.width;
+
+      let position = 0;
+      if (imgHeight < pageHeight) {
+        pdf.addImage(imgData, "PNG", 0, 0, pageWidth, imgHeight);
+      } else {
+        let heightLeft = imgHeight;
+        let y = 0;
+        while (heightLeft > 0) {
+          pdf.addImage(imgData, "PNG", 0, y, pageWidth, imgHeight);
+          heightLeft -= pageHeight;
+          y -= pageHeight;
+          if (heightLeft > 0) pdf.addPage();
+        }
+      }
+      pdf.save("Admin_Report.pdf");
+    }
+  </script>
+</body>
+</html>

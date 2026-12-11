@@ -1,0 +1,356 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Lawyer Settings | Advocate Now</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { 
+        margin:0; 
+        font-family:'Segoe UI', sans-serif; 
+        display:flex; 
+        min-height:100vh; 
+        background: linear-gradient(135deg, #f4f6f9 0%, #e8ecf1 100%);
+    }
+
+    /* Sidebar */
+    .sidebar { 
+        width: 250px; 
+        background: linear-gradient(180deg, #2c2c2c 0%, #1a1a1a 100%); 
+        color: #ecf0f1; 
+        display: flex; 
+        flex-direction: column; 
+        padding: 20px; 
+        align-items: center;
+        box-shadow: 4px 0 15px rgba(0,0,0,0.1);
+        position: relative;
+        z-index: 100;
+    }
+    .sidebar::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, #660000, #cc0000);
+    }
+    .sidebar img.logo { 
+        max-width: 120px; 
+        margin-bottom: 20px; 
+        border-radius: 10px;
+        filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+        transition: transform 0.3s ease;
+    }
+    .sidebar img.logo:hover {
+        transform: scale(1.05);
+    }
+    .sidebar a { 
+        display: block; 
+        width: 100%; 
+        color: #ecf0f1; 
+        text-decoration: none; 
+        padding: 10px 12px; 
+        margin: 6px 0; 
+        border-radius: 5px; 
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+    .sidebar a::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+        transition: left 0.5s;
+    }
+    .sidebar a:hover::before {
+        left: 100%;
+    }
+    .sidebar a:hover { 
+        background: #550000; 
+        transform: translateX(5px);
+        box-shadow: 0 4px 12px rgba(102, 0, 0, 0.3);
+    }
+    .sidebar a.active { 
+        background: linear-gradient(135deg, #660000 0%, #880000 100%);
+        box-shadow: 0 4px 12px rgba(102, 0, 0, 0.4);
+        border-left: 3px solid #ff6600;
+    }
+
+    /* Main content */
+    .main-content { 
+        flex:1; 
+        padding:30px; 
+        overflow-y:auto;
+        background: transparent;
+        position: relative;
+    }
+    .main-content::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: radial-gradient(circle at top right, rgba(102, 0, 0, 0.05) 0%, transparent 50%);
+        pointer-events: none;
+    }
+    h1 { 
+        font-size:1.8rem; 
+        color:#660000; 
+        margin-bottom:20px;
+        font-weight: 700;
+        text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        position: relative;
+        padding-left: 15px;
+        animation: fadeInUp 0.6s ease-out;
+    }
+    h1::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 100%;
+        width: 4px;
+        background: linear-gradient(180deg, #660000, #cc0000);
+        border-radius: 2px;
+    }
+
+    /* Form Container */
+    .container { 
+        background:white; 
+        padding:30px; 
+        border-radius:12px; 
+        box-shadow:0 4px 15px rgba(0,0,0,0.08); 
+        max-width:700px; 
+        margin:auto;
+        border-left: 4px solid #660000;
+        transition: all 0.3s ease;
+        animation: fadeInUp 0.8s ease-out;
+        position: relative;
+        overflow: hidden;
+    }
+    .container::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, #660000, #cc0000);
+        transform: scaleX(0);
+        transition: transform 0.3s ease;
+    }
+    .container:hover::before {
+        transform: scaleX(1);
+    }
+    .container:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+    }
+    .field { 
+        margin-bottom:20px; 
+        display:flex; 
+        align-items:center; 
+        gap:15px;
+        transition: transform 0.3s ease;
+    }
+    .field:focus-within {
+        transform: translateX(5px);
+    }
+    input, select, textarea { 
+        flex:1; 
+        padding:12px; 
+        border-radius:8px; 
+        border:1px solid #ccc;
+        transition: all 0.3s ease;
+        font-family: 'Segoe UI', sans-serif;
+    }
+    input:focus, select:focus, textarea:focus {
+        outline: none;
+        border-color: #660000;
+        box-shadow: 0 0 0 2px rgba(102, 0, 0, 0.1);
+        transform: translateY(-1px);
+    }
+    textarea {
+        resize: vertical;
+        min-height: 80px;
+        transition: min-height 0.3s ease;
+    }
+    textarea:focus {
+        min-height: 100px;
+    }
+    button { 
+        background: linear-gradient(135deg, #660000 0%, #880000 100%); 
+        color:white; 
+        padding:12px 20px; 
+        border:none; 
+        border-radius:8px; 
+        cursor:pointer; 
+        font-weight:600;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 2px 8px rgba(102, 0, 0, 0.3);
+        position: relative;
+        overflow: hidden;
+    }
+    button::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        background: rgba(255,255,255,0.2);
+        border-radius: 50%;
+        transition: width 0.3s, height 0.3s, top 0.3s, left 0.3s;
+    }
+    button:hover::before {
+        width: 300px;
+        height: 300px;
+        top: -150px;
+        left: -150px;
+    }
+    button:hover { 
+        background: linear-gradient(135deg, #550000 0%, #770000 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(102, 0, 0, 0.4);
+    }
+
+    /* Messages */
+    .message { 
+        padding:15px; 
+        border-radius:8px; 
+        margin-bottom:20px; 
+        text-align:center;
+        transition: all 0.3s ease;
+        animation: slideIn 0.5s ease-out;
+    }
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    .message.success { 
+        background: linear-gradient(135deg, #e6ffe6 0%, #ccffcc 100%); 
+        color:#006600;
+        border-left: 4px solid #006600;
+        box-shadow: 0 2px 8px rgba(0, 102, 0, 0.1);
+    }
+    .message.error { 
+        background: linear-gradient(135deg, #ffe6e6 0%, #ffcccc 100%); 
+        color:#b30000;
+        border-left: 4px solid #b30000;
+        box-shadow: 0 2px 8px rgba(179, 0, 0, 0.1);
+    }
+    .message:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    /* Scrollbar styling */
+    .sidebar::-webkit-scrollbar,
+    .main-content::-webkit-scrollbar {
+        width: 6px;
+    }
+    .sidebar::-webkit-scrollbar-track,
+    .main-content::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 3px;
+    }
+    .sidebar::-webkit-scrollbar-thumb,
+    .main-content::-webkit-scrollbar-thumb {
+        background: linear-gradient(135deg, #660000, #cc0000);
+        border-radius: 3px;
+    }
+    .sidebar::-webkit-scrollbar-thumb:hover,
+    .main-content::-webkit-scrollbar-thumb:hover {
+        background: linear-gradient(135deg, #550000, #aa0000);
+    }
+
+    /* Animation for page load */
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <img src="{% static 'law/advocate_logo.jpg' %}" alt="Advocate Now Logo" class="logo" />
+        <a href="{% url 'lawyer_dashboard' %}" ><i class="fa fa-home"></i> Dashboard</a>
+        <a href="{% url 'lawyer_appointments' %}"><i class="fa fa-calendar-check"></i> My Appointments</a>
+        <a href="{% url 'my_cases_lawyer' %}"><i class="fa fa-briefcase"></i> My Cases</a>
+        <a href="{% url 'Case_track' %}"><i class="fa fa-briefcase"></i> Case Track </a>
+        <a href="{% url 'set_availability' %}"><i class="fa fa-upload"></i> Set Available Time</a>
+        <a href="{% url 'lawyer_settings' %}" class="active"><i class="fa fa-cog"></i> Settings</a>
+        <a href="{% url 'logout' %}"><i class="fa fa-sign-out-alt"></i> Logout</a>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <h1>Account Settings</h1>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message {% if message.tags == 'error' %}error{% else %}success{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="container">
+            {% if approved_request %}
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="field"><i class="fa fa-user"></i><input type="text" name="first_name" value="{{ user.first_name }}" required></div>
+                    <div class="field"><i class="fa fa-user-tie"></i><input type="text" name="last_name" value="{{ user.last_name }}" required></div>
+                    <div class="field"><i class="fa fa-envelope"></i><input type="email" name="email" value="{{ user.email }}" required></div>
+
+                    <div class="field">
+                        <i class="fa fa-phone"></i>
+                        {% if lawyer %}
+                            <input type="tel" name="phone" value="{{ lawyer.phone }}" required>
+                        {% else %}
+                            <input type="tel" name="phone" placeholder="Enter phone number" required>
+                        {% endif %}
+                    </div>
+
+        
+
+                    <button type="submit" name="update_info">Save Changes</button>
+                </form>
+            {% elif existing_request %}
+                <p>Your request to update your information is <strong>pending admin approval</strong>.</p>
+            {% else %}
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="field">
+                        <label>Reason for edit request (optional)</label>
+                        <textarea name="reason" placeholder="Explain why you need to update your info..." style="width:100%; padding:10px; border-radius:6px; border:1px solid #ccc;"></textarea>
+                    </div>
+                    <button type="submit" name="request_edit">Request Edit Access</button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

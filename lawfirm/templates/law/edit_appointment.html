@@ -1,0 +1,59 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Appointment | Admin</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f4f6f9; margin: 0; display: flex; }
+        .sidebar { width: 250px; background: #2c2c2c; color: #fff; padding: 20px; display: flex; flex-direction: column; }
+        .sidebar a { color: #fff; text-decoration: none; margin: 6px 0; padding: 10px; border-radius: 5px; display: block; }
+        .sidebar a.active, .sidebar a:hover { background: #660000; }
+        .main { flex: 1; padding: 20px; }
+        h1 { color: #660000; margin-bottom: 20px; }
+        form { background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); max-width: 500px; }
+        label { display: block; margin-bottom: 6px; font-weight: 600; }
+        input, select, textarea { width: 100%; padding: 8px 10px; margin-bottom: 15px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px; }
+        button { background: #660000; color: #fff; border: none; padding: 10px 15px; border-radius: 5px; cursor: pointer; font-size: 14px; }
+        button:hover { background: #550000; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <img src="{% static 'law/advocate_logo.jpg' %}" alt="Advocate Now Logo" class="logo" />
+        <a href="{% url 'admin_dashboard' %}" ><i class="fa fa-home"></i> Dashboard</a>
+        <a href="{% url 'manage_users' %}" ><i class="fa fa-users"></i> Manage Users</a>
+        <a href="{% url 'manage_appointments'%}" class="active"><i class="fa fa-calendar-alt"></i> Manage Appointments</a>
+        <a href="{% url 'admin_cases' %}"><i class="fa fa-briefcase"></i> Cases</a>
+        <a href="{% url 'reports' %}" ><i class="fa fa-file-alt"></i> Reports</a>
+        <a href="{% url 'logout' %}"><i class="fa fa-sign-out-alt"></i> Logout</a>
+    </div>
+    <div class="main">
+        {% if messages %}
+  <div>
+    {% for message in messages %}
+      <p style="background:#660000;color:white;padding:10px;border-radius:5px;margin-bottom:15px;">
+        {{ message }}
+      </p>
+    {% endfor %}
+  </div>
+{% endif %}
+        <h1>Edit Appointment</h1>
+        <form method="POST">
+            {% csrf_token %}
+            <label for="status">Status</label>
+            <select name="status" id="status">
+                <option value="upcoming" {% if appointment.status == 'upcoming' %}selected{% endif %}>Upcoming</option>
+                <option value="completed" {% if appointment.status == 'completed' %}selected{% endif %}>Completed</option>
+                <option value="cancelled" {% if appointment.status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+            </select>
+
+            <label for="details">Details</label>
+            <textarea name="details" id="details" rows="5">{{ appointment.details }}</textarea>
+
+            <button type="submit">Save Changes</button>
+        </form>
+    </div>
+</body>
+</html>

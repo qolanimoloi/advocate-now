@@ -1,0 +1,471 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Feedback | Advocate Now</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+<style>
+        *, *::before, *::after { box-sizing: border-box; }
+        body { 
+            margin: 0; 
+            font-family: 'Segoe UI', sans-serif; 
+            display: flex; 
+            height: 100vh; 
+            background: linear-gradient(135deg, #f4f6f9 0%, #e8ecf1 100%);
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar { 
+            width: 250px; 
+            background: linear-gradient(180deg, #2c2c2c 0%, #1a1a1a 100%); 
+            color: #ecf0f1; 
+            display: flex; 
+            flex-direction: column; 
+            padding: 20px; 
+            align-items: center;
+            box-shadow: 4px 0 15px rgba(0,0,0,0.1);
+            position: relative;
+            z-index: 100;
+        }
+        .sidebar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #660000, #cc0000);
+        }
+        .sidebar img.logo { 
+            max-width: 120px; 
+            margin-bottom: 30px;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+            transition: transform 0.3s ease;
+        }
+        .sidebar img.logo:hover {
+            transform: scale(1.05);
+        }
+        .sidebar a { 
+            display: block; 
+            width: 100%; 
+            color: #ecf0f1; 
+            text-decoration: none; 
+            padding: 12px 15px; 
+            margin: 8px 0; 
+            border-radius: 8px; 
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .sidebar a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.5s;
+        }
+        .sidebar a:hover::before {
+            left: 100%;
+        }
+        .sidebar a:hover { 
+            background: #550000; 
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(102, 0, 0, 0.3);
+        }
+        .sidebar a.active { 
+            background: linear-gradient(135deg, #660000 0%, #880000 100%);
+            box-shadow: 0 4px 12px rgba(102, 0, 0, 0.4);
+            border-left: 3px solid #ff6600;
+        }
+
+        /* Main content */
+        .main-content { 
+            flex: 1; 
+            padding: 30px; 
+            overflow-y: auto;
+            background: transparent;
+            position: relative;
+        }
+        .main-content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at top right, rgba(102, 0, 0, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        /* Header */
+        .header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            position: relative;
+            overflow: hidden;
+        }
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: linear-gradient(180deg, #660000, #cc0000);
+        }
+        .header h1 { 
+            font-size: 1.8rem; 
+            color: #2c2c2c;
+            font-weight: 700;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            margin: 0;
+        }
+        .header span { 
+            font-size: 0.9rem; 
+            color: #666;
+            background: #f8f9fa;
+            padding: 5px 12px;
+            border-radius: 20px;
+            border: 1px solid #e9ecef;
+        }
+
+        /* Feedback form */
+        .feedback-form { 
+            background: white; 
+            padding: 25px; 
+            border-radius: 12px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08); 
+            margin-bottom: 30px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .feedback-form::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: linear-gradient(180deg, #660000, #cc0000);
+        }
+        .feedback-form:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+        }
+        .feedback-form h2 {
+            margin: 0 0 20px 0;
+            color: #2c2c2c;
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+        .feedback-form label { 
+            margin-top: 15px; 
+            display: block; 
+            font-weight: 600;
+            color: #2c2c2c;
+            transition: color 0.3s ease;
+            font-size: 0.95rem;
+        }
+        .feedback-form:hover label {
+            color: #660000;
+        }
+        .feedback-form select, 
+        .feedback-form textarea { 
+            width: 100%; 
+            padding: 12px; 
+            border-radius: 8px; 
+            border: 1px solid #ddd; 
+            margin-top: 5px;
+            transition: all 0.3s ease;
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 0.95rem;
+        }
+        .feedback-form select:focus, 
+        .feedback-form textarea:focus {
+            outline: none;
+            border-color: #660000;
+            box-shadow: 0 0 0 3px rgba(102, 0, 0, 0.1);
+            transform: translateY(-1px);
+        }
+        .feedback-form textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        .feedback-form button { 
+            background: linear-gradient(135deg, #660000 0%, #880000 100%); 
+            color: white; 
+            border: none; 
+            padding: 12px 24px; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            margin-top: 20px; 
+            width: 100%; 
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 8px rgba(102, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        .feedback-form button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            transition: width 0.3s, height 0.3s, top 0.3s, left 0.3s;
+        }
+        .feedback-form button:hover::before {
+            width: 300px;
+            height: 300px;
+            top: -150px;
+            left: -150px;
+        }
+        .feedback-form button:hover { 
+            background: linear-gradient(135deg, #550000 0%, #770000 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 0, 0, 0.4);
+        }
+
+        /* Section */
+        .section { 
+            margin-bottom: 30px;
+        }
+        .section h2 {
+            font-size: 1.4rem;
+            color: #2c2c2c;
+            font-weight: 700;
+            margin-bottom: 20px;
+            padding-left: 15px;
+            position: relative;
+        }
+        .section h2::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background: linear-gradient(180deg, #660000, #cc0000);
+            border-radius: 2px;
+        }
+
+        /* Feedback list */
+        .feedback-list { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); 
+            gap: 20px;
+        }
+        .feedback-card { 
+            border: 1px solid #e9ecef; 
+            border-radius: 12px; 
+            padding: 20px; 
+            background: white;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            position: relative;
+            overflow: hidden;
+        }
+        .feedback-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #660000, #cc0000);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+        .feedback-card:hover::before {
+            transform: scaleX(1);
+        }
+        .feedback-card:hover { 
+            transform: translateY(-5px); 
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            border-color: #660000;
+        }
+        .stars { 
+            color: #ffc107; 
+            font-size: 1.2rem; 
+            margin-bottom: 10px;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+        .feedback-card:hover .stars {
+            transform: scale(1.1);
+        }
+        .stars span {
+            display: inline-block;
+            transition: transform 0.3s ease;
+        }
+        .stars span:hover {
+            animation: starPulse 0.6s ease;
+        }
+        .feedback-card p { 
+            margin: 8px 0; 
+            color: #555;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            transition: color 0.3s ease;
+        }
+        .feedback-card:hover p {
+            color: #333;
+        }
+        .feedback-card .username { 
+            font-weight: 700; 
+            color: #660000;
+            font-size: 1.05rem;
+            transition: color 0.3s ease;
+        }
+        .feedback-card:hover .username {
+            color: #880000;
+        }
+        .feedback-card .lawyername { 
+            font-style: italic; 
+            color: #666;
+            font-size: 0.9rem;
+            transition: color 0.3s ease;
+        }
+        .feedback-card:hover .lawyername {
+            color: #660000;
+        }
+        .feedback-card .date { 
+            font-size: 0.85rem; 
+            color: #999;
+            margin-top: 10px;
+            transition: color 0.3s ease;
+        }
+        .feedback-card:hover .date {
+            color: #666;
+        }
+
+        /* Scrollbar styling */
+        .main-content::-webkit-scrollbar {
+            width: 8px;
+        }
+        .main-content::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        .main-content::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #660000, #cc0000);
+            border-radius: 4px;
+        }
+        .main-content::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #550000, #aa0000);
+        }
+
+        /* Animation for page load */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes starPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .main-content > * {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .feedback-list {
+            animation: fadeInUp 0.8s ease-out;
+        }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <img src="{% static 'law/advocate_logo.jpg' %}" alt="Advocate Now Logo" class="logo" />
+    <a href="{% url 'client_dashboard' %}"><i class="fa fa-home"></i> Dashboard</a>
+    <a href="{% url 'Book_Lawyer' %}"><i class="fa fa-user-tie"></i> Book Lawyer</a>
+    <a href="{% url 'Appointments' %}"><i class="fa fa-calendar-check"></i> Appointments</a>
+    <a href="{% url 'client_case_track' %}"><i class="fa fa-briefcase"></i> Case Track</a>
+    <a href="{% url 'Feedback' %}" class="active"><i class="fa fa-comment"></i> Feedback</a>
+    <a href="{% url 'settings' %}"><i class="fa fa-cog"></i> Settings</a>
+    <a href="{% url 'landing' %}"><i class="fa fa-sign-out-alt"></i> Logout</a>
+</div>
+
+<div class="main-content">
+    <h1>Share Your Feedback</h1>
+
+    <div class="feedback-form">
+        <form method="post">
+            {% csrf_token %}
+            <label for="lawyer">Select Lawyer:</label>
+            <select name="lawyer_id" required>
+                <option value="">-- Select a lawyer --</option>
+                {% for lawyer in lawyers %}
+                    <option value="{{ lawyer.id }}">{{ lawyer.name }} ({{ lawyer.get_specialization_display }})</option>
+                {% endfor %}
+            </select>
+
+            <label for="rating">Rating:</label>
+            <select name="rating" required>
+                <option value="">-- Select --</option>
+                {% for i in "12345" %}
+                    <option value="{{ i }}">{{ i }} ★</option>
+                {% endfor %}
+            </select>
+
+            <label for="review">Your Review:</label>
+            <textarea name="review" rows="4" required placeholder="Write about your experience..."></textarea>
+
+            <button type="submit"><i class="fa fa-paper-plane"></i> Submit Feedback</button>
+        </form>
+    </div>
+
+    <h2>What Others Are Saying</h2>
+    {% if feedbacks %}
+        <div class="feedback-list">
+            {% for fb in feedbacks %}
+                <div class="feedback-card">
+                    <p class="stars">
+                        {% for i in "12345" %}
+                            {% if forloop.counter <= fb.rating %}
+                                ★
+                            {% else %}
+                                ☆
+                            {% endif %}
+                        {% endfor %}
+                    </p>
+                    <p>{{ fb.review }}</p>
+                    <p class="username">- {{ fb.client.username }}</p>
+                    <p class="lawyername">Lawyer: {{ fb.lawyer.name }}</p>
+                    <p class="date">{{ fb.date|date:"F j, Y, g:i a" }}</p>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>No feedback yet. Be the first to share!</p>
+    {% endif %}
+</div>
+
+</body>
+</html>
+

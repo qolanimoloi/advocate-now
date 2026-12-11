@@ -1,0 +1,77 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Edit User | Advocate Now</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
+        body { margin: 0; font-family: 'Segoe UI', sans-serif; display: flex; background-color: #f4f6f9; min-height: 100vh; }
+
+        /* Sidebar */
+        .sidebar { width:250px; background:#2c2c2c; color:#ecf0f1; display:flex; flex-direction:column; padding:20px; align-items:center; }
+        .sidebar img.logo { max-width:120px; margin-bottom:20px; border-radius:10px; }
+        .sidebar a { display:block; width:100%; color:#ecf0f1; text-decoration:none; padding:10px 12px; margin:6px 0; border-radius:5px; transition: background 0.2s; }
+        .sidebar a:hover { background:#550000; }
+        .sidebar a.active { background:#660000; }
+
+        /* Main content */
+        .main-content { flex: 1; padding: 20px; overflow-y: auto; }
+        h1 { font-size: 1.8rem; color: #660000; margin-bottom: 20px; }
+
+        form { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); max-width: 500px; }
+        label { display: block; margin: 12px 0 4px; font-weight: 600; }
+        input, select { width: 100%; padding: 8px 10px; margin-bottom: 12px; border-radius: 5px; border: 1px solid #ccc; }
+        button { background: #660000; color: white; border: none; padding: 10px 16px; border-radius: 5px; cursor: pointer; }
+        button:hover { background: #550000; }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <img src="{% static 'law/advocate_logo.jpg' %}" alt="Advocate Now Logo" class="logo" />
+        <a href="{% url 'admin_dashboard' %}" ><i class="fa fa-home"></i> Dashboard</a>
+        <a href="{% url 'manage_users' %}" class="active"><i class="fa fa-users"></i> Manage Users</a>
+        <a href="{% url 'manage_appointments' %}"><i class="fa fa-calendar-alt"></i> Manage Appointments</a>
+        <a href="{% url 'admin_cases' %}"><i class="fa fa-briefcase"></i> Cases</a>
+        <a href="{% url 'reports' %}"><i class="fa fa-file-alt"></i> Reports</a>
+        <a href="{% url 'logout' %}"><i class="fa fa-sign-out-alt"></i> Logout</a>
+    </div>
+
+
+    <!-- Main content -->
+    <div class="main-content">
+        <h1>Edit User</h1>
+
+        <form method="post">
+            {% csrf_token %}
+            <label for="first_name">First Name:</label>
+            <input type="text" id="first_name" name="first_name" value="{{ user.first_name }}" required>
+
+            <label for="last_name">Last Name:</label>
+            <input type="text" id="last_name" name="last_name" value="{{ user.last_name }}" required>
+
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" value="{{ user.email }}" required>
+
+            {% if user.lawyer %}
+                <label for="specialization">Specialization:</label>
+                <select id="specialization" name="specialization" required>
+                    {% for code, name in specializations %}
+                        <option value="{{ code }}" {% if user.lawyer.specialization == code %}selected{% endif %}>{{ name }}</option>
+                    {% endfor %}
+                </select>
+
+                <label for="phone">Phone:</label>
+                <input type="text" id="phone" name="phone" value="{{ user.lawyer.phone }}" required>
+            {% endif %}
+
+            <label for="password">Reset Password (leave blank to keep current):</label>
+            <input type="password" id="password" name="password" placeholder="Enter new password">
+
+            <button type="submit">Update User</button>
+        </form>
+    </div>
+</body>
+</html>

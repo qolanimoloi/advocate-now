@@ -1,0 +1,29 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Delete Quotation | Advocate Now</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; background: #f1f1f1; }
+        .container { background: #fff; padding: 30px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); text-align: center; }
+        h2 { color: #3b0a0a; margin-bottom: 20px; }
+        form button { padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; margin: 5px; }
+        .btn-delete { background: #3b0a0a; color: #fff; }
+        .btn-delete:hover { background: #5c1a1a; }
+        .btn-cancel { background: #ccc; }
+        .btn-cancel:hover { background: #999; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Are you sure you want to delete Quotation #{{ quotation.id }}?</h2>
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn-delete"><i class="fa fa-trash"></i> Delete</button>
+            <a href="{% url 'quotation_list' %}" class="btn-cancel"><i class="fa fa-times"></i> Cancel</a>
+        </form>
+    </div>
+</body>
+</html>

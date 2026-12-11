@@ -1,0 +1,522 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Book a Lawyer | Advocate Now</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { 
+        margin: 0; 
+        font-family: 'Segoe UI', sans-serif; 
+        display: flex; 
+        height: 100vh; 
+        background: linear-gradient(135deg, #f4f6f9 0%, #e8ecf1 100%);
+        overflow: hidden;
+    }
+
+    /* Sidebar */
+   .sidebar { 
+            width: 250px; 
+            background: linear-gradient(180deg, #2c2c2c 0%, #1a1a1a 100%); 
+            color: #ecf0f1; 
+            display: flex; 
+            flex-direction: column; 
+            padding: 20px; 
+            align-items: center;
+            box-shadow: 4px 0 15px rgba(0,0,0,0.1);
+            position: relative;
+            z-index: 100;
+        }
+        .sidebar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #660000, #cc0000);
+        }
+        .sidebar img.logo { 
+            max-width: 120px; 
+            margin-bottom: 30px;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+            transition: transform 0.3s ease;
+        }
+        .sidebar img.logo:hover {
+            transform: scale(1.05);
+        }
+        .sidebar a { 
+            display: block; 
+            width: 100%; 
+            color: #ecf0f1; 
+            text-decoration: none; 
+            padding: 12px 15px; 
+            margin: 8px 0; 
+            border-radius: 8px; 
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .sidebar a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.5s;
+        }
+        .sidebar a:hover::before {
+            left: 100%;
+        }
+        .sidebar a:hover { 
+            background: #550000; 
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(102, 0, 0, 0.3);
+        }
+        .sidebar a.active { 
+            background: linear-gradient(135deg, #660000 0%, #880000 100%);
+            box-shadow: 0 4px 12px rgba(102, 0, 0, 0.4);
+            border-left: 3px solid #ff6600;
+        }
+
+    /* Main content */
+    .main-content { 
+        flex: 1; 
+        padding: 20px; 
+        overflow-y: auto;
+        background: transparent;
+        position: relative;
+    }
+    .main-content::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: radial-gradient(circle at top right, rgba(102, 0, 0, 0.05) 0%, transparent 50%);
+        pointer-events: none;
+    }
+    .main-content h1 { 
+        font-size: 1.8rem; 
+        color: #2c2c2c; 
+        margin-bottom: 20px;
+        font-weight: 700;
+        text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        position: relative;
+        padding-left: 15px;
+    }
+    .main-content h1::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 100%;
+        width: 4px;
+        background: linear-gradient(180deg, #660000, #cc0000);
+        border-radius: 2px;
+    }
+
+    /* Filter box */
+    .filter-box { 
+        background: white; 
+        padding: 20px; 
+        border-radius: 12px; 
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08); 
+        margin-bottom: 20px;
+        border-left: 4px solid #660000;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .filter-box:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+    }
+    select, button { 
+        padding: 8px 12px; 
+        border-radius: 6px; 
+        border: 1px solid #ccc; 
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+    }
+    select {
+        background: white;
+        cursor: pointer;
+    }
+    select:focus {
+        outline: none;
+        border-color: #660000;
+        box-shadow: 0 0 0 2px rgba(102, 0, 0, 0.1);
+    }
+    button { 
+        background: linear-gradient(135deg, #660000 0%, #880000 100%); 
+        color: white; 
+        border: none; 
+        cursor: pointer;
+        font-weight: 600;
+        box-shadow: 0 2px 8px rgba(102, 0, 0, 0.3);
+        position: relative;
+        overflow: hidden;
+    }
+    button::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        background: rgba(255,255,255,0.2);
+        border-radius: 50%;
+        transition: width 0.3s, height 0.3s, top 0.3s, left 0.3s;
+    }
+    button:hover::before {
+        width: 300px;
+        height: 300px;
+        top: -150px;
+        left: -150px;
+    }
+    button:hover { 
+        background: linear-gradient(135deg, #550000 0%, #770000 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(102, 0, 0, 0.4);
+    }
+
+    /* Lawyer cards */
+    .lawyer-grid { 
+        display: grid; 
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); 
+        gap: 20px;
+        animation: fadeInUp 0.6s ease-out;
+    }
+    .lawyer-card { 
+        background: white; 
+        padding: 20px; 
+        border-radius: 12px; 
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08); 
+        display: flex; 
+        flex-direction: column; 
+        justify-content: space-between; 
+        min-height: 350px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border-top: 3px solid transparent;
+        position: relative;
+        overflow: hidden;
+    }
+    .lawyer-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, #660000, #cc0000);
+        transform: scaleX(0);
+        transition: transform 0.3s ease;
+    }
+    .lawyer-card:hover::before {
+        transform: scaleX(1);
+    }
+    .lawyer-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+    .lawyer-card h2 { 
+        margin: 0; 
+        color: #660000; 
+        font-size: 1.2rem; 
+        text-align: center;
+        font-weight: 700;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    .lawyer-info { 
+        margin: 8px 0; 
+        font-size: 0.95rem; 
+        color: #333; 
+        text-align: center;
+        transition: color 0.3s ease;
+    }
+    .lawyer-card:hover .lawyer-info {
+        color: #555;
+    }
+    .slots { 
+        margin-top: 15px; 
+        display: flex; 
+        flex-wrap: wrap; 
+        justify-content: center;
+        gap: 8px;
+    }
+    .slot-pill { 
+        display: inline-flex; 
+        align-items: center; 
+        justify-content: space-between; 
+        background: #f4f6f9; 
+        border: 1px solid #ddd; 
+        border-radius: 25px; 
+        padding: 6px 12px; 
+        font-size: 0.85rem; 
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    .slot-pill::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(102, 0, 0, 0.1), transparent);
+        transition: left 0.5s;
+    }
+    .slot-pill:hover::before {
+        left: 100%;
+    }
+    .slot-pill:hover {
+        background: #e8ecf1;
+        border-color: #660000;
+        transform: scale(1.05);
+    }
+    .slot-pill.booked { 
+        background: linear-gradient(135deg, #ffcccc 0%, #ffaaaa 100%); 
+        color: #a30000; 
+        cursor: not-allowed;
+        border-color: #ffaaaa;
+    }
+    .slot-pill button { 
+        margin-left: 6px; 
+        padding: 4px 8px; 
+        font-size: 0.75rem; 
+        border: none; 
+        border-radius: 12px; 
+        background: linear-gradient(135deg, #660000 0%, #880000 100%); 
+        color: white; 
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    .slot-pill button:hover { 
+        background: linear-gradient(135deg, #550000 0%, #770000 100%);
+        transform: scale(1.1);
+    }
+
+    /* Modal */
+    .modal { 
+        display: none; 
+        position: fixed; 
+        top: 0; 
+        left: 0; 
+        width: 100%; 
+        height: 100%; 
+        background: rgba(0,0,0,0.6); 
+        justify-content: center; 
+        align-items: center; 
+        z-index: 1000;
+        animation: fadeIn 0.3s ease-out;
+    }
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    .modal-content { 
+        background: white; 
+        padding: 25px; 
+        border-radius: 12px; 
+        width: 400px; 
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        animation: slideIn 0.3s ease-out;
+        border-top: 4px solid #660000;
+    }
+    @keyframes slideIn {
+        from { 
+            opacity: 0;
+            transform: translateY(-20px) scale(0.95);
+        }
+        to { 
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+    .modal-content h2 { 
+        color: #660000; 
+        margin-bottom: 15px;
+        font-weight: 700;
+    }
+    .modal-content button { 
+        margin: 8px; 
+        transition: all 0.3s ease;
+    }
+
+    /* Scrollbar styling */
+    .sidebar::-webkit-scrollbar,
+    .main-content::-webkit-scrollbar {
+        width: 6px;
+    }
+    .sidebar::-webkit-scrollbar-track,
+    .main-content::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 3px;
+    }
+    .sidebar::-webkit-scrollbar-thumb,
+    .main-content::-webkit-scrollbar-thumb {
+        background: linear-gradient(135deg, #660000, #cc0000);
+        border-radius: 3px;
+    }
+    .sidebar::-webkit-scrollbar-thumb:hover,
+    .main-content::-webkit-scrollbar-thumb:hover {
+        background: linear-gradient(135deg, #550000, #aa0000);
+    }
+
+    /* Animation for page load */
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .main-content > * {
+        animation: fadeInUp 0.6s ease-out;
+    }
+
+    .lawyer-grid {
+        animation: fadeInUp 0.8s ease-out;
+    }
+</style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <img src="{% static 'law/advocate_logo.jpg' %}" alt="Advocate Now Logo" class="logo" />
+    <a href="{% url 'client_dashboard' %}"><i class="fa fa-home"></i> Dashboard</a>
+    <a href="{% url 'Book_Lawyer' %}" class="active"><i class="fa fa-user-tie"></i> Book Lawyer</a>
+    <a href="{% url 'Appointments' %}"><i class="fa fa-calendar-check"></i> Appointments</a>
+    <a href="{% url 'client_case_track' %}"><i class="fa fa-briefcase"></i> Case Track</a>
+    <a href="{% url 'Feedback' %}"><i class="fa fa-comment"></i> Feedback</a>
+    <a href="{% url 'settings' %}"><i class="fa fa-cog"></i> Settings</a>
+    <a href="{% url 'landing' %}"><i class="fa fa-sign-out-alt"></i> Logout</a>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <h1>Book a Lawyer</h1>
+
+    <!-- Filter -->
+    <div class="filter-box">
+      <form method="get">
+        <label for="specialization">Filter by Specialization:</label>
+        <select name="specialization" id="specialization">
+          <option value="">All</option>
+          {% for code, name in specializations %}
+            <option value="{{ code }}" {% if selected_specialization == code %}selected{% endif %}>{{ name }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit">Filter</button>
+      </form>
+    </div>
+
+    <!-- Lawyers -->
+    <div class="lawyer-grid">
+      {% for lawyer in lawyers %}
+        <div class="lawyer-card">
+          <h2>{{ lawyer.name }}</h2>
+          <div class="lawyer-info"><strong>Specialization:</strong> {{ lawyer.get_specialization_display }}</div>
+          <div class="lawyer-info"><strong>Phone:</strong> {{ lawyer.phone }}</div>
+
+          <div class="slots">
+            {% for slot in lawyer.future_availabilities %}
+              {% if slot.is_booked %}
+                <span class="slot-pill booked">
+                  {{ slot.date }} ({{ slot.start_time }}-{{ slot.end_time }}) - Booked
+                </span>
+              {% else %}
+                <span class="slot-pill">
+                  {{ slot.date }} ({{ slot.start_time }}-{{ slot.end_time }})
+                  <form method="post" style="display:inline;">
+                    {% csrf_token %}
+                    <input type="hidden" name="slot_id" value="{{ slot.id }}">
+                    <input type="hidden" name="lawyer_id" value="{{ lawyer.id }}">
+                    <button type="button" onclick="openConfirm('{{ lawyer.name }}','{{ lawyer.phone }}','{{ lawyer.get_specialization_display }}','{{ slot.date }}','{{ slot.start_time }}','{{ slot.end_time }}', this.form)">Book</button>
+                  </form>
+                </span>
+              {% endif %}
+            {% empty %}
+              <p>No upcoming availability.</p>
+            {% endfor %}
+          </div>
+
+          <!-- View Lawyer Button -->
+          <button style="margin-top:10px; background:#660000; color:white; border:none; border-radius:8px; padding:8px; cursor:pointer;"
+                  onclick="openLawyerModal('{{ lawyer.name }}','{{ lawyer.get_specialization_display }}','{{ lawyer.phone }}','{{ lawyer.email }}','{% if lawyer.latest_feedback %}{{ lawyer.latest_feedback.rating }}⭐ - {{ lawyer.latest_feedback.review|escapejs }}{% else %}No feedback yet{% endif %}')">
+            View Lawyer
+          </button>
+        </div>
+      {% empty %}
+        <p>No lawyers available.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Booking Modal -->
+  <div id="confirmModal" class="modal">
+    <div class="modal-content">
+      <h2>Confirm Booking</h2>
+      <p id="confirmDetails"></p>
+      <button onclick="submitBooking()">Confirm</button>
+      <button onclick="closeConfirm()">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Lawyer Modal -->
+  <div id="lawyerModal" class="modal">
+    <div class="modal-content">
+      <h2 id="modalName"></h2>
+      <p><strong>Specialization:</strong> <span id="modalSpec"></span></p>
+      <p><strong>Phone:</strong> <span id="modalPhone"></span></p>
+      <p><strong>Email:</strong> <span id="modalEmail"></span></p>
+      <p><strong>Latest Feedback:</strong> <span id="modalFeedback"></span></p>
+      <button onclick="closeLawyerModal()">Close</button>
+    </div>
+  </div>
+
+  <script>
+    // Booking Modal
+    let activeForm = null;
+    function openConfirm(name, phone, spec, date, start, end, form) {
+      activeForm = form;
+      document.getElementById('confirmDetails').innerText =
+        `Lawyer: ${name}\nPhone: ${phone}\nSpecialization: ${spec}\nDate: ${date}\nTime: ${start} - ${end}`;
+      document.getElementById('confirmModal').style.display = 'flex';
+    }
+    function closeConfirm() {
+      document.getElementById('confirmModal').style.display = 'none';
+      activeForm = null;
+    }
+    function submitBooking() {
+      if(activeForm) activeForm.submit();
+    }
+
+    // Lawyer Modal
+    function openLawyerModal(name, spec, phone, email, feedback) {
+      document.getElementById('modalName').innerText = name;
+      document.getElementById('modalSpec').innerText = spec;
+      document.getElementById('modalPhone').innerText = phone;
+      document.getElementById('modalEmail').innerText = email;
+      document.getElementById('modalFeedback').innerText = feedback;
+      document.getElementById('lawyerModal').style.display = 'flex';
+    }
+    function closeLawyerModal() {
+      document.getElementById('lawyerModal').style.display = 'none';
+    }
+  </script>
+</body>
+</html>

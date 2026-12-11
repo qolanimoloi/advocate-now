@@ -1,0 +1,52 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Quotation | Advocate Now</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { margin: 0; font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif; display: flex; background: #f1f1f1; }
+        .sidebar { width: 200px; background: #2c2c2c; color: #ecf0f1; display: flex; flex-direction: column; padding: 20px 10px; align-items: center; }
+        .sidebar img.logo { max-width: 100px; margin-bottom: 20px; border-radius: 10px; }
+        .sidebar a { display: block; width: 100%; color: #ecf0f1; text-decoration: none; padding: 10px 12px; margin: 6px 0; border-radius: 5px; transition: background 0.2s; font-size: 14px; }
+        .sidebar a:hover { background: #550000; }
+        .sidebar a.active { background: #660000; }
+        .content { flex: 1; margin-left: 200px; display: flex; justify-content: center; align-items: center; min-height: 100vh; flex-direction: column; padding: 20px; }
+        .page-header { font-size: 22px; font-weight: bold; margin-bottom: 20px; color: #3b0a0a; border-bottom: 2px solid #3b0a0a; padding-bottom: 8px; text-align: center; width: 100%; }
+        .container { width: 100%; max-width: 600px; background: #fff; padding: 25px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        form { display: flex; flex-direction: column; }
+        label { margin: 12px 0 6px; font-weight: 600; color: #333; }
+        input, textarea, select { padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; transition: border-color 0.2s; }
+        input:focus, textarea:focus, select:focus { border-color: #3b0a0a; outline: none; }
+        button { margin-top: 20px; padding: 12px; background: #3b0a0a; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 15px; font-weight: 600; }
+        button:hover { background: #5c1a1a; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <img src="{% static 'law/advocate_logo.jpg' %}" alt="Advocate Now Logo" class="logo" />
+        <a href="{% url 'admin_dashboard' %}"><i class="fa fa-home"></i> Dashboard</a>
+        <a href="{% url 'manage_users' %}"><i class="fa fa-users"></i> Manage Users</a>
+        <a href="{% url 'manage_appointments' %}"><i class="fa fa-calendar-alt"></i> Manage Appointments</a>
+        <a href="{% url 'admin_cases' %}"><i class="fa fa-briefcase"></i> Cases</a>
+        <a href="{% url 'admin_case_track' %}"><i class="fa fa-route"></i> Case Track</a>
+        <a href="{% url 'reports' %}"><i class="fa fa-file-alt"></i> Reports</a>
+        <a href="{% url 'case_report' %}"><i class="fa fa-book"></i> Case Report</a>
+        <a href="{% url 'create_quotation' %}"><i class="fa fa-file-invoice"></i> Create Quotation</a>
+        <a href="{% url 'quotation_list' %}" class="active"><i class="fa fa-list"></i> Quotation List</a>
+        <a href="{% url 'logout' %}"><i class="fa fa-sign-out-alt"></i> Logout</a>
+    </div>
+
+    <div class="content">
+        <div class="page-header">Edit Quotation #{{ quotation.id }}</div>
+        <div class="container">
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button type="submit">Update Quotation</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

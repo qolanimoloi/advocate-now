@@ -1,0 +1,307 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Case Track | Advocate Now</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
+        body { 
+            margin: 0; 
+            font-family: 'Segoe UI', sans-serif; 
+            display: flex; 
+            height: 100vh; 
+            background: linear-gradient(135deg, #f4f6f9 0%, #e8ecf1 100%);
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar { 
+            width: 250px; 
+            background: linear-gradient(180deg, #2c2c2c 0%, #1a1a1a 100%); 
+            color: #ecf0f1; 
+            display: flex; 
+            flex-direction: column; 
+            padding: 20px; 
+            align-items: center;
+            box-shadow: 4px 0 15px rgba(0,0,0,0.1);
+            position: relative;
+            z-index: 100;
+        }
+        .sidebar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #660000, #cc0000);
+        }
+        .sidebar img.logo { 
+            max-width: 120px; 
+            margin-bottom: 20px; 
+            border-radius: 10px;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+            transition: transform 0.3s ease;
+        }
+        .sidebar img.logo:hover { transform: scale(1.05); }
+        .sidebar a { 
+            display: block; 
+            width: 100%; 
+            color: #ecf0f1; 
+            text-decoration: none; 
+            padding: 10px 12px; 
+            margin: 6px 0; 
+            border-radius: 5px; 
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .sidebar a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.5s;
+        }
+        .sidebar a:hover::before { left: 100%; }
+        .sidebar a:hover { 
+            background: #550000; 
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(102, 0, 0, 0.3);
+        }
+        .sidebar a.active { 
+            background: linear-gradient(135deg, #660000 0%, #880000 100%);
+            box-shadow: 0 4px 12px rgba(102, 0, 0, 0.4);
+            border-left: 3px solid #ff6600;
+        }
+
+        /* Main content */
+        .main-content { 
+            flex: 1; 
+            padding: 20px; 
+            overflow-y: auto;
+            background: transparent;
+            position: relative;
+        }
+        .main-content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at top right, rgba(102, 0, 0, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+        }
+        h1 { 
+            font-size: 1.8rem; 
+            color: #660000; 
+            margin-bottom: 20px;
+            font-weight: 700;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            position: relative;
+            padding-left: 15px;
+            animation: fadeInUp 0.6s ease-out;
+        }
+        h1::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background: linear-gradient(180deg, #660000, #cc0000);
+            border-radius: 2px;
+        }
+
+        /* Cards */
+        .cards { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); 
+            gap: 15px; 
+            margin-bottom: 30px;
+            animation: fadeInUp 0.7s ease-out;
+        }
+        .card { 
+            background: white; 
+            padding: 15px; 
+            border-radius: 10px; 
+            text-align: center; 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08); 
+            min-height: 90px; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-top: 3px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #660000, #cc0000);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+        .card:hover::before { transform: scaleX(1); }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0,0,0,0.15); }
+        .card h3 { font-size: 0.85rem; margin-bottom: 4px; color: #333; transition: color 0.3s ease; }
+        .card p { font-size: 1.1rem; font-weight: bold; color: #333; transition: all 0.3s ease; }
+
+        /* Modal */
+        .modal { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; }
+        .modal-content {
+            background: white; padding: 20px; border-radius: 10px; width: 400px; max-height: 80vh; overflow-y: auto; position: relative;
+        }
+        .modal h2 { color: #660000; margin-bottom: 15px; }
+        .close { position: absolute; top: 10px; right: 15px; font-size: 1.2rem; cursor: pointer; color: #660000; }
+        .modal label { display: block; margin-top: 10px; font-weight: 600; }
+        .modal select, .modal textarea { width: 100%; padding: 6px; margin-top: 5px; border: 1px solid #ccc; border-radius: 5px; }
+        .btn { background: #660000; color: white; border: none; padding: 6px 10px; border-radius: 5px; cursor: pointer; margin-top: 10px; }
+        .btn:hover { background: #550000; }
+
+        /* Timeline */
+        .timeline { margin-top: 15px; border-left: 2px solid #660000; padding-left: 12px; }
+        .timeline-item { margin-bottom: 10px; position: relative; }
+        .timeline-item::before { content: ''; position: absolute; left: -8px; top: 4px; width: 10px; height: 10px; background: #660000; border-radius: 50%; }
+        .timeline-item p { margin: 0; font-size: 0.9rem; }
+        .timeline-item small { font-size: 0.75rem; color: #888; }
+
+        .success-message { background: #27ae60; color: #fff; padding: 8px; border-radius: 5px; text-align: center; display: none; margin-top: 10px; }
+
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 800px) { .cards { grid-template-columns: 1fr; animation: fadeInUp 0.6s ease-out; } .sidebar { width: 200px; } }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <img src="{% static 'law/advocate_logo.jpg' %}" alt="Advocate Now Logo" class="logo" />
+        <a href="{% url 'lawyer_dashboard' %}"><i class="fa fa-home"></i> Dashboard</a>
+        <a href="{% url 'lawyer_appointments' %}"><i class="fa fa-calendar-check"></i> My Appointments</a>
+        <a href="{% url 'my_cases_lawyer' %}"><i class="fa fa-briefcase"></i> My Cases</a>
+        <a href="{% url 'Case_track' %}" class="active"><i class="fa fa-briefcase"></i> Case Track</a>
+        <a href="{% url 'set_availability' %}"><i class="fa fa-upload"></i> Set Available Time</a>
+        <a href="{% url 'lawyer_settings' %}"><i class="fa fa-cog"></i> Settings</a>
+        <a href="{% url 'logout' %}"><i class="fa fa-sign-out-alt"></i> Logout</a>
+    </div>
+
+    <!-- Main content -->
+    <div class="main-content">
+        <h1>Lawyer Case Tracking</h1>
+
+        <div class="cards">
+            {% if case_data %}
+                {% for case, form, history in case_data %}
+                <div class="card">
+                    <h3>{{ case.title }}</h3>
+                    <p class="status {{ case.status }}">{{ case.status|capfirst }}</p>
+                    <button class="btn" onclick="openModal({{ case.id }}, '{{ case.title|escapejs }}', '{{ case.status }}')">View Case</button>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p>No cases found.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal" id="caseModal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2 id="caseTitle"></h2>
+            <form method="post" id="updateForm">
+                {% csrf_token %}
+                <input type="hidden" name="case_id" id="case_id">
+                <label for="status">Update Status</label>
+                <select name="status" id="status">
+                    <option value="open">Open</option>
+                    <option value="in_progress">In Progress</option>
+                    <option value="closed">Closed</option>
+                </select>
+                <label for="notes">Add Notes</label>
+                <textarea name="notes" id="notes" rows="4"></textarea>
+                <button type="submit" class="btn">Update Case</button>
+            </form>
+            <div class="success-message" id="successMsg">Case updated successfully!</div>
+
+            <div class="timeline" id="timeline">
+                {% for case, form, history in case_data %}
+                    {% if history %}
+                        {% for note in history %}
+                        <div class="timeline-item">
+                            <p><strong>{{ note.updated_by.get_full_name }}:</strong> {{ note.notes }}</p>
+                            <small>{{ note.created_at|date:"F j, Y, g:i a" }}</small>
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+function openModal(id, title, status){
+    document.getElementById('caseModal').style.display = 'flex';
+    document.getElementById('case_id').value = id;
+    document.getElementById('caseTitle').innerText = title;
+    document.getElementById('status').value = status;
+    document.getElementById('notes').value = '';
+    document.getElementById('successMsg').style.display = 'none';
+}
+
+function closeModal(){
+    document.getElementById('caseModal').style.display = 'none';
+    document.getElementById('successMsg').style.display = 'none';
+}
+
+document.getElementById('updateForm').addEventListener('submit', function(e){
+    e.preventDefault();
+
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+    const caseId = document.getElementById('case_id').value;
+    const status = document.getElementById('status').value;
+    const notes = document.getElementById('notes').value;
+
+    fetch("{% url 'update_case' %}", {
+        method: 'POST',
+        headers: { 
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrfToken
+        },
+        body: JSON.stringify({ case_id: caseId, status: status, notes: notes })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if(data.success){
+            document.getElementById('successMsg').style.display = 'block';
+
+            // Update card dynamically
+            document.querySelectorAll('.card').forEach(card => {
+                if(card.querySelector('h3').innerText === document.getElementById('caseTitle').innerText){
+                    const statusP = card.querySelector('p.status');
+                    statusP.innerText = status.charAt(0).toUpperCase() + status.slice(1);
+                    statusP.className = 'status ' + status;
+                }
+            });
+        } else {
+            alert('Error: ' + data.error);
+        }
+    })
+    .catch(err => alert('Fetch error: ' + err));
+});
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,296 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Appointments | Advocate Now</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* RESET & CORE LAYOUT */
+        *, *::before, *::after { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            display: flex;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f4f6f9 0%, #e8ecf1 100%);
+            overflow: hidden;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 250px;
+            background: linear-gradient(180deg, #2c2c2c 0%, #1a1a1a 100%);
+            color: #ecf0f1;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            align-items: center;
+            box-shadow: 4px 0 15px rgba(0,0,0,0.1);
+            position: relative;
+            z-index: 100;
+        }
+        .sidebar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #660000, #cc0000);
+        }
+        .sidebar img.logo {
+            max-width: 120px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+            transition: transform 0.3s ease;
+        }
+        .sidebar img.logo:hover { transform: scale(1.05); }
+        .sidebar a {
+            display: block;
+            width: 100%;
+            color: #ecf0f1;
+            text-decoration: none;
+            padding: 10px 12px;
+            margin: 6px 0;
+            border-radius: 5px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        .sidebar a:hover {
+            background: #550000;
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(102, 0, 0, 0.3);
+        }
+        .sidebar a.active {
+            background: linear-gradient(135deg, #660000 0%, #880000 100%);
+            box-shadow: 0 4px 12px rgba(102, 0, 0, 0.4);
+            border-left: 3px solid #ff6600;
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            flex: 1;
+            padding: 40px 40px 20px 40px;
+            overflow-y: auto;
+            position: relative;
+        }
+        .main-content::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(circle at top right, rgba(102, 0, 0, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        /* HEADER */
+        .page-header {
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .page-header h2 {
+            font-size: 1.8rem;
+            color: #2c2c2c;
+            font-weight: 700;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            position: relative;
+            padding-left: 15px;
+            margin: 0;
+        }
+        .page-header h2::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background: linear-gradient(180deg, #660000, #cc0000);
+            border-radius: 2px;
+        }
+
+        /* TABLE */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background: linear-gradient(135deg, #660000 0%, #880000 100%);
+            color: white;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        tr:hover {
+            background: #fff3f3;
+        }
+        tr:last-child td { border-bottom: none; }
+
+        /* BUTTONS */
+        .btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            color: white;
+            font-size: 0.9rem;
+            margin-right: 5px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s ease;
+        }
+        .btn-complete {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+        .btn-complete:hover {
+            background: linear-gradient(135deg, #218838 0%, #1e9e8a 100%);
+        }
+        .btn-cancel {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        }
+        .btn-cancel:hover {
+            background: linear-gradient(135deg, #c82333 0%, #a71e2a 100%);
+        }
+        .btn-view {
+            background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+            margin-top: 5px;
+            display: block;
+            width: 100%;
+            text-align: center;
+        }
+        .btn-view:hover {
+            background: linear-gradient(135deg, #0056b3 0%, #004085 100%);
+        }
+        
+
+        /* STATUS */
+        .status-upcoming { color: #007bff; font-weight: bold; }
+        .status-completed { color: #28a745; font-weight: bold; }
+        .status-cancelled { color: #dc3545; font-weight: bold; }
+        .status-postponed { color: #ffc107; font-weight: bold; }
+
+        /* EMPTY STATE */
+        .main-content p {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            text-align: center;
+            color: #6c757d;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        /* SCROLLBAR */
+        .sidebar::-webkit-scrollbar,
+        .main-content::-webkit-scrollbar { width: 6px; }
+        .sidebar::-webkit-scrollbar-thumb,
+        .main-content::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #660000, #cc0000);
+            border-radius: 3px;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .sidebar { width: 200px; }
+            .main-content { padding: 20px; }
+            th, td { padding: 8px 10px; font-size: 0.9rem; }
+            .btn { padding: 6px 12px; font-size: 0.8rem; }
+        }
+
+        .btn-view-small {
+    background: #6c757d;        /* grey */
+    color: white;
+    font-size: 0.75rem;         /* small text */
+    padding: 5px 10px;          /* small button */
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: background 0.3s ease;
+}
+
+.btn-view-small:hover {
+    background: #5a6268;        /* slightly darker on hover */
+}
+
+
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <img src="{% static 'law/advocate_logo.jpg' %}" alt="Advocate Now Logo" class="logo">
+        <a href="{% url 'lawyer_dashboard' %}"><i class="fa fa-home"></i> Dashboard</a>
+        <a href="{% url 'lawyer_appointments' %}" class="active"><i class="fa fa-calendar-check"></i> My Appointments</a>
+        <a href="{% url 'my_cases_lawyer' %}"><i class="fa fa-briefcase"></i> My Cases</a>
+        <a href="{% url 'Case_track' %}"><i class="fa fa-briefcase"></i> Case Track</a>
+        <a href="{% url 'set_availability' %}"><i class="fa fa-upload"></i> Set Available Time</a>
+        <a href="{% url 'lawyer_settings' %}"><i class="fa fa-cog"></i> Settings</a>
+        <a href="{% url 'landing' %}"><i class="fa fa-sign-out-alt"></i> Logout</a>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="page-header">
+            <h2>Lawyers Appointment </h2>
+        </div>
+
+        {% if appointments %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Client</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for appt in appointments %}
+                <tr>
+                    <td>{{ appt.client.username }}</td>
+                    <td>{{ appt.date }}</td>
+                    <td>{{ appt.time }}</td>
+                    <td class="status-{{ appt.status }}">
+                        {{ appt.get_status_display }}
+                    </td>
+                    <td>
+                        {% if appt.status == 'upcoming' %}
+                            <form method="POST" action="{% url 'complete_appointment' appt.id %}" style="display: inline;">
+                                {% csrf_token %}
+                                <button class="btn btn-complete" type="submit">Complete</button>
+                            </form>
+                            <form method="POST" action="{% url 'lawyer_cancel_appointment' appt.id %}" style="display: inline;">
+                                {% csrf_token %}
+                                <button class="btn btn-cancel" type="submit">Cancel</button>
+                            </form>
+                        {% else %}
+                            <a href="{% url 'lawyer_appointment_details' appt.id %}" class="btn btn-view-small">
+                                <i class="fa fa-eye"></i> View
+                            </a>
+                        {% endif %}
+                    </td>
+
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No appointments booked yet.</p>
+        {% endif %}
+    </div>
+</body>
+</html>

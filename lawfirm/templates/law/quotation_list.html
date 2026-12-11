@@ -1,0 +1,168 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Quotations | Advocate Now</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            background: #f1f1f1;
+        }
+
+        .sidebar {
+    width: 220px; /* slightly wider */
+    background: #2c2c2c;
+    color: #ecf0f1;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    align-items: center;
+}
+
+.sidebar img.logo { max-width: 120px; margin-bottom: 20px; border-radius: 10px; }
+.sidebar a { display: block; width: 100%; color: #ecf0f1; text-decoration: none; padding: 10px 12px; margin: 6px 0; border-radius: 5px; transition: background 0.2s; }
+.sidebar a:hover { background: #550000; }
+.sidebar a.active { background: #660000; }
+
+/* Main content */
+.content {
+    flex: 1;
+    margin-left: 20px; /* match sidebar width */
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start; /* align content next to sidebar */
+}
+
+.page-header {
+    font-size: 22px;
+    font-weight: bold;
+    margin-bottom: 15px; /* reduce margin to bring table closer */
+    color: #3b0a0a;
+    border-bottom: 2px solid #3b0a0a;
+    padding-bottom: 8px;
+}
+
+/* Table styling */
+table {
+    width: 100%;
+    max-width: 1000px;
+    border-collapse: collapse;
+    background: #fff;
+    border-radius: 8px;
+    overflow-x: auto;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    margin-top: 10px;
+}
+
+th, td {
+    padding:5px;
+    text-align: center;
+    border-bottom: 1px solid #ddd;
+    font-size: 14px;
+}
+
+th {
+    background: #3b0a0a;
+    color: #fff;
+}
+
+tr:nth-child(even) { background: #f9f9f9; }
+tr:hover { background: #f1f1f1; }
+
+/* Action buttons inline */
+.action-buttons {
+    display: flex;
+    gap: 5px; /* spacing between buttons */
+    justify-content: center;
+}
+
+.btn-edit {
+    padding: 6px 10px;
+    background: #3b0a0a;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.btn-edit:hover { background: #5c1a1a; }
+
+.btn-delete {
+    padding: 6px 10px;
+    background: #cc0000;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.btn-delete:hover { background: #e53939; }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <img src="{% static 'law/advocate_logo.jpg' %}" alt="Advocate Now Logo" class="logo" />
+        <a href="{% url 'admin_dashboard' %}"><i class="fa fa-home"></i> Dashboard</a>
+        <a href="{% url 'manage_users' %}"><i class="fa fa-users"></i> Manage Users</a>
+        <a href="{% url 'manage_appointments' %}"><i class="fa fa-calendar-alt"></i> Manage Appointments</a>
+        <a href="{% url 'admin_cases' %}"><i class="fa fa-briefcase"></i> Cases</a>
+        <a href="{% url 'admin_case_track' %}"><i class="fa fa-route"></i> Case Track</a>
+        <a href="{% url 'reports' %}"><i class="fa fa-file-alt"></i> Reports</a>
+        <a href="{% url 'case_report' %}"><i class="fa fa-book"></i> Case Report</a>
+        <a href="{% url 'create_quotation' %}"><i class="fa fa-file-invoice"></i> Create Quotation</a>
+        <a href="{% url 'quotation_list' %}" class="active"><i class="fa fa-list"></i> Quotation List</a>
+        <a href="{% url 'logout' %}"><i class="fa fa-sign-out-alt"></i> Logout</a>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+        <div class="page-header">All Quotations (Cheques)</div>
+
+        <table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Client</th>
+            <th>Amount Due</th>
+            <th>Description</th>
+            <th>Issue Date</th>
+            <th>Due Date</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for q in quotations %}
+        <tr>
+            <td>{{ q.id }}</td>
+            <td>{{ q.client.username }}</td>
+            <td>{{ q.amount_due }}</td>
+            <td>{{ q.description }}</td>
+            <td>{{ q.issue_date }}</td>
+            <td>{{ q.due_date }}</td>
+            <td>{{ q.status }}</td>
+            <td>
+                <a href="{% url 'edit_quotation' q.id %}" class="btn-edit"><i class="fa fa-edit"></i> Edit</a>
+                <a href="{% url 'delete_quotation' q.id %}" class="btn-edit" style="background:#cc0000;"><i class="fa fa-trash"></i> Delete</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="8">No quotations yet.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+    </div>
+</body>
+</html>

@@ -1,0 +1,194 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Case Report | Advocate Now</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
+        body { margin:0; font-family:'Segoe UI', sans-serif; background: linear-gradient(135deg,#f4f6f9 0%,#e8ecf1 100%); display:flex; min-height:100vh; }
+
+        /* Sidebar */
+        .sidebar { 
+            width:250px; background: linear-gradient(180deg,#2c2c2c 0%,#1a1a1a 100%); color:#ecf0f1; display:flex; flex-direction:column; padding:20px; align-items:center; min-height:100vh; position:sticky; top:0; overflow-y:auto; box-shadow:4px 0 15px rgba(0,0,0,0.1); z-index:100;
+        }
+        .sidebar::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background: linear-gradient(90deg,#660000,#cc0000); }
+        .sidebar img.logo { max-width:120px; margin-bottom:20px; border-radius:10px; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.3)); transition: transform 0.3s ease; }
+        .sidebar img.logo:hover { transform: scale(1.05); }
+        .sidebar a { display:block; width:100%; color:#ecf0f1; text-decoration:none; padding:10px 12px; margin:6px 0; border-radius:5px; transition: all 0.3s cubic-bezier(0.4,0,0.2,1); position: relative; overflow:hidden; }
+        .sidebar a::before { content:''; position:absolute; top:0; left:-100%; width:100%; height:100%; background:linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent); transition:left 0.5s; }
+        .sidebar a:hover::before { left:100%; }
+        .sidebar a:hover { background:#550000; transform:translateX(5px); box-shadow:0 4px 12px rgba(102,0,0,0.3); }
+        .sidebar a.active { background:linear-gradient(135deg,#660000 0%,#880000 100%); box-shadow:0 4px 12px rgba(102,0,0,0.4); border-left:3px solid #ff6600; }
+
+        /* Main content */
+        .main-content { flex:1; padding:20px; overflow-y:auto; background:transparent; position:relative; }
+        .main-content::before { content:''; position:absolute; top:0; left:0; right:0; bottom:0; background: radial-gradient(circle at top right, rgba(102,0,0,0.05) 0%, transparent 50%); pointer-events:none; }
+
+        h1 { color:#660000; margin-bottom:20px; font-weight:700; text-shadow:0 1px 2px rgba(0,0,0,0.1); position:relative; padding-left:15px; animation: fadeInUp 0.6s ease-out; }
+        h1::before { content:''; position:absolute; left:0; top:0; height:100%; width:4px; background:linear-gradient(180deg,#660000,#cc0000); border-radius:2px; }
+
+        .section { margin-top:40px; animation: fadeInUp 0.8s ease-out; }
+
+        .chart-container { background:#fff; padding:20px; border-radius:12px; box-shadow:0 4px 15px rgba(0,0,0,0.08); margin-bottom:30px; transition:all 0.3s ease; }
+        .chart-container:hover { box-shadow:0 8px 25px rgba(0,0,0,0.12); transform: translateY(-3px); }
+
+        .chart-flex { display:flex; gap:20px; flex-wrap:wrap; justify-content:flex-start; align-items:flex-start; }
+        .chart-box { max-width:420px; }
+
+        table { width:100%; border-collapse:collapse; background:#fff; border-radius:12px; overflow:hidden; box-shadow:0 4px 15px rgba(0,0,0,0.08); transition:all 0.3s ease; }
+        th, td { padding:12px 15px; text-align:left; transition: background-color 0.3s ease; }
+        th { background: linear-gradient(135deg,#660000 0%,#880000 100%); color:#fff; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; position:relative; }
+        th::after { content:''; position:absolute; bottom:0; left:0; width:100%; height:2px; background:linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent); }
+        tr { transition:all 0.3s ease; }
+        tr:nth-child(even) { background:#f8f9fa; }
+        tr:hover { background:#fff3f3; transform: scale(1.002); box-shadow:0 2px 8px rgba(102,0,0,0.1); }
+
+        .download-btn { background: linear-gradient(135deg,#660000 0%,#880000 100%); color:white; border:none; padding:10px 18px; border-radius:8px; cursor:pointer; font-weight:600; margin-bottom:15px; }
+        .download-btn:hover { background: linear-gradient(135deg,#880000 0%,#aa0000 100%); }
+
+        @keyframes fadeInUp { from {opacity:0; transform:translateY(20px);} to{opacity:1; transform:translateY(0);} }
+
+        @media(max-width:900px){ .sidebar{width:180px;} .main-content{padding:15px;} .chart-box{max-width:100%;} }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <img src="{% static 'law/advocate_logo.jpg' %}" alt="Advocate Now Logo" class="logo">
+        <a href="{% url 'admin_dashboard' %}"><i class="fa fa-home"></i> Dashboard</a>
+        <a href="{% url 'approve_lawyers' %}"><i class="fa fa-user-check"></i> Approve Lawyers</a>
+        <a href="{% url 'manage_users' %}"><i class="fa fa-users"></i> Manage Users</a>
+        <a href="{% url 'manage_appointments' %}"><i class="fa fa-calendar-alt"></i> Manage Appointments</a>
+        <a href="{% url 'admin_cases' %}"><i class="fa fa-briefcase"></i> Cases</a>
+        <a href="{% url 'admin_case_track' %}"><i class="fa fa-briefcase"></i> Case Track</a>
+        <a href="{% url 'manage_edit_requests' %}"><i class="fa fa-edit"></i> Edit Requests</a>
+        <a href="{% url 'reports' %}"><i class="fa fa-chart-pie"></i> Reports</a>
+        <a href="{% url 'case_report' %}" class="active"><i class="fa fa-briefcase"></i> Case Report</a>
+        <a href="{% url 'case_duration' %}"><i class="fa fa-clock"></i> Case Duration Report</a>
+        <a href="{% url 'logout' %}"><i class="fa fa-sign-out-alt"></i> Logout</a>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <h1>Case Reports</h1>
+        <button class="download-btn" onclick="downloadPDF()">⬇ Download as PDF</button>
+
+        <!-- Cases by Specialization -->
+        <div class="chart-container section" id="specializationSection">
+            <h2>Cases by Specialization</h2>
+            <p class="chart-desc">Distribution of cases based on different legal specializations.</p>
+            <div class="chart-flex">
+                <div class="chart-box">
+                    <canvas id="specializationChart"></canvas>
+                </div>
+                <div class="chart-box">
+                    <table>
+                        <thead><tr><th>Specialization</th><th>Cases</th></tr></thead>
+                        <tbody>
+                            <tr><td>Divorce</td><td>{{ cases_by_specialization.Divorce|default:0 }}</td></tr>
+                            <tr><td>Criminal</td><td>{{ cases_by_specialization.Criminal|default:0 }}</td></tr>
+                            <tr><td>Corporate</td><td>{{ cases_by_specialization.Corporate|default:0 }}</td></tr>
+                            <tr><td>Family</td><td>{{ cases_by_specialization.Family|default:0 }}</td></tr>
+                            <tr><td>Property</td><td>{{ cases_by_specialization.Property|default:0 }}</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cases per Lawyer -->
+        <div class="chart-container section" id="lawyerSection">
+            <h2>Cases per Lawyer</h2>
+            <p class="chart-desc">Overview of workload distribution among lawyers.</p>
+            <div class="chart-flex">
+                <div class="chart-box">
+                    <canvas id="lawyerChart"></canvas>
+                </div>
+                <div class="chart-box">
+                    <table>
+                        <thead><tr><th>Lawyer</th><th>Cases</th></tr></thead>
+                        <tbody>
+                            {% for lawyer, count in cases_per_lawyer.items %}
+                            <tr>
+                                <td>{{ lawyer }}</td>
+                                <td>{{ count }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Specialization Pie Chart
+        const specCtx = document.getElementById('specializationChart').getContext('2d');
+        new Chart(specCtx, {
+            type: 'pie',
+            data: {
+                labels: ['Divorce','Criminal','Corporate','Family','Property'],
+                datasets: [{
+                    data:[
+                        {{ cases_by_specialization.Divorce|default:0 }},
+                        {{ cases_by_specialization.Criminal|default:0 }},
+                        {{ cases_by_specialization.Corporate|default:0 }},
+                        {{ cases_by_specialization.Family|default:0 }},
+                        {{ cases_by_specialization.Property|default:0 }}
+                    ],
+                    backgroundColor:['#FF6384','#36A2EB','#FFCE56','#4BC0C0','#9966FF']
+                }]
+            },
+            options:{ responsive:true, plugins:{ legend:{ position:'right' } } }
+        });
+
+        // Cases per Lawyer Bar Chart with different colors
+        const lawyerLabels = [{% for lawyer in cases_per_lawyer.keys %}'{{ lawyer }}',{% endfor %}];
+        const lawyerData = [{% for count in cases_per_lawyer.values %}{{ count }},{% endfor %}];
+        const colors = ['#FF6384','#36A2EB','#FFCE56','#4BC0C0','#9966FF','#FF9F40','#B19CD9','#8AC926']; // repeat or extend if more lawyers
+
+        const lawyerCtx = document.getElementById('lawyerChart').getContext('2d');
+        new Chart(lawyerCtx, {
+            type:'bar',
+            data:{
+                labels: lawyerLabels,
+                datasets:[{
+                    label:'Number of Cases',
+                    data: lawyerData,
+                    backgroundColor: lawyerLabels.map((_,i)=>colors[i % colors.length])
+                }]
+            },
+            options:{
+                responsive:true,
+                plugins:{ legend:{ display:false } },
+                scales:{ y:{ beginAtZero:true } }
+            }
+        });
+
+        // Download PDF
+        async function downloadPDF(){
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF("p","pt","a4");
+            const sections = ["specializationSection","lawyerSection"];
+
+            for(let i=0;i<sections.length;i++){
+                const section = document.getElementById(sections[i]);
+                const canvas = await html2canvas(section);
+                const imgData = canvas.toDataURL("image/png");
+                const pageWidth = pdf.internal.pageSize.getWidth();
+                const imgProps = pdf.getImageProperties(imgData);
+                const imgHeight = (imgProps.height * pageWidth) / imgProps.width;
+                if(i>0) pdf.addPage();
+                pdf.addImage(imgData,"PNG",20,20,pageWidth-40,imgHeight);
+            }
+            pdf.save("Case_Report.pdf");
+        }
+    </script>
+</body>
+</html>
